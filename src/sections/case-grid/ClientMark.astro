@@ -1,0 +1,21 @@
+---
+/**
+ * The sample client's mark: an original faceted green gem glyph (28 x 44px,
+ * drawn for this theme) beside the client's name in 24px semibold type.
+ * The two green facets read --color-success, so the mark follows the theme.
+ */
+interface Props {
+  name: string;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+---
+
+<span class:list={['inline-flex h-11 items-center gap-2.5', className]}>
+  <svg class="h-11 w-7 shrink-0" viewBox="0 0 28 44" fill="none" aria-hidden="true">
+    <path d="M16 0 3 24h9L9 44l16-26h-9z" class="fill-(--color-success,#47cc88)" />
+    <path d="M16 0 12 24 9 44l16-26h-9z" class="fill-[color-mix(in_srgb,var(--color-success,#47cc88)_60%,black)]" />
+  </svg>
+  <span class="text-[1.5rem] leading-[2.1rem] font-semibold text-(--color-ink,#ffffff)">{name}</span>
+</span>

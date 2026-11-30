@@ -1,0 +1,50 @@
+---
+/**
+ * Wavy line chart mockup: month labels on top, three rising lines with a
+ * faint area under the top one. The lines draw themselves from left to right
+ * when the card that contains it (group/chart) enters.
+ */
+import { LINE_VIEW, chartArt, lineMonths, lineSeries, wavePath } from './charts';
+
+const lineColor = {
+  violet: chartArt.violet,
+  lilac: chartArt.lilac,
+  blue: 'var(--color-accent,#3a6ef2)',
+};
+const topPath = wavePath(lineSeries[0].wave);
+const area = `${topPath}L${LINE_VIEW.width},${LINE_VIEW.height}L0,${LINE_VIEW.height}Z`;
+---
+
+<div>
+  <ul class="m-0 flex list-none justify-between p-0 text-[0.75rem] leading-[1.25rem] font-light text-(--color-ink-dim,#777e90)" role="list">
+    {lineMonths.map((month) => <li>{month}</li>)}
+  </ul>
+  <svg
+    aria-label="Line chart of three rising series over the year"
+    class="mt-[2.375rem] block h-auto w-full overflow-visible"
+    role="img"
+    viewBox={`0 0 ${LINE_VIEW.width} ${LINE_VIEW.height}`}
+  >
+    <path
+      class="group-data-[enter=hidden]/chart:opacity-0 in-data-[motion=on]:[transition:opacity_1s_ease_0.9s]"
+      d={area}
+      fill={chartArt.violet}
+      fill-opacity="0.08"
+    ></path>
+    {
+      lineSeries.map((series, i) => (
+        <path
+          class="[stroke-dasharray:1] group-data-[enter=hidden]/chart:[stroke-dashoffset:1] in-data-[motion=on]:[transition:stroke-dashoffset_1.6s_cubic-bezier(0.45,0,0.2,1)_calc(0.3s_+_var(--line)*150ms)]"
+          d={wavePath(series.wave)}
+          fill="none"
+          pathLength="1"
+          stroke={lineColor[series.color]}
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.5"
+          style={`--line:${i}`}
+        />
+      ))
+    }
+  </svg>
+</div>

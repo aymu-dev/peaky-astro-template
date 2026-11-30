@@ -1,0 +1,50 @@
+---
+/**
+ * The chart card of a row: one of the three chart mockups and, for bars and
+ * lines, a raised figure box under it. The card is the reveal target and the
+ * `group/chart` its charts animate from.
+ */
+import BarsChart from './BarsChart.astro';
+import LinesChart from './LinesChart.astro';
+import RadarChart from './RadarChart.astro';
+import StatFigure from './StatFigure.astro';
+import { reveal } from './reveal';
+import type { ChartKind, Stat } from './content';
+
+export interface Props {
+  chart: ChartKind;
+  stat?: Stat;
+  /** Extra classes (grid placement). */
+  class?: string;
+}
+
+const { chart, stat, class: className } = Astro.props;
+
+/** Padding per chart: complete literal class strings (desktop values are the 500×460 card's). */
+const padding: Record<ChartKind, string> = {
+  bars: 'px-11 pt-8 pb-8 lg:px-20 lg:pt-10 lg:pb-[2.1875rem]',
+  radar: 'px-6 py-6 lg:justify-center lg:px-20 lg:py-15',
+  lines: 'px-7 pt-8 pb-8 lg:px-20 lg:pt-11 lg:pb-[2.1875rem]',
+};
+---
+
+<div
+  class:list={[
+    'group/chart flex flex-col rounded-(--radius-card,2rem) bg-(--color-surface,#0a0e28) lg:h-[28.75rem]',
+    padding[chart],
+    reveal.rise,
+    className,
+  ]}
+  data-enter
+>
+  {chart === 'bars' && <BarsChart />}
+  {chart === 'radar' && <RadarChart />}
+  {chart === 'lines' && <LinesChart />}
+  {
+    stat && chart !== 'radar' && (
+      <div class="mt-6 rounded-(--radius-panel,1rem) bg-(--color-surface-2,#101636) p-4 lg:mt-auto" data-item="stat">
+        <StatFigure label={stat.label} stat={stat.value} trend={stat.trend} />
+      </div>
+    )
+  }
+</div>

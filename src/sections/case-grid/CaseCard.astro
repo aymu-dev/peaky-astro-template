@@ -1,0 +1,60 @@
+---
+/**
+ * One case study card: client mark, title, subtitle, summary and a "Read Full
+ * Case Study" link. The link's `after:` overlay covers the whole card, so the
+ * card is one click target with one accessible name.
+ */
+import ClientMark from './ClientMark.astro';
+import type { CaseItem } from './content';
+
+interface Props {
+  item: CaseItem;
+  href: string;
+  cta: string;
+  /** Heading element for the card title (one level below the section heading). */
+  titleTag: 'h2' | 'h3';
+}
+
+const { item, href, cta, titleTag: Title } = Astro.props;
+
+/**
+ * reveal.rise (see reveal.ts) with the card's own hover transition folded into
+ * one literal transition, so the fade-up does not cancel the hover fade.
+ */
+const cardReveal =
+  'data-[enter=hidden]:translate-y-[3.125rem] data-[enter=hidden]:opacity-0 in-data-[motion=on]:[transition:background-color_0.3s,opacity_0.8s_cubic-bezier(0.22,1,0.36,1)_calc(var(--reveal-index,0)*90ms),translate_0.9s_cubic-bezier(0.22,1,0.36,1)_calc(var(--reveal-index,0)*90ms)]';
+---
+
+<li
+  class:list={[
+    'group relative flex flex-col rounded-(--radius-card,2rem) bg-(--color-surface,#0a0e28) p-10 [transition:background-color_0.3s] hover:bg-(--color-surface-2,#101636) has-focus-visible:bg-(--color-surface-2,#101636)',
+    cardReveal,
+  ]}
+  data-item="card"
+  data-enter
+  data-stagger="cards"
+>
+  <ClientMark name={item.client} />
+  <Title
+    class="mt-[2.9375rem] font-(family-name:--font-display,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-[2rem] leading-[2.8rem] font-normal tracking-[-0.0625rem] text-(--color-ink,#ffffff)"
+  >
+    {item.title}
+  </Title>
+  <p class="mt-2 text-[1.125rem] leading-[1.9125rem] text-(--color-ink,#ffffff)">{item.subtitle}</p>
+  <p class="mt-6 mb-8 text-[1rem] md:min-h-[5.1rem] leading-[1.7rem] font-light text-(--color-ink-muted,#9ea3bf)">{item.summary}</p>
+  <a
+    class="mt-auto inline-flex items-center gap-3 self-start text-[1rem] leading-[1.7rem] font-medium text-(--color-ink,#ffffff) after:absolute after:inset-0 after:rounded-(--radius-card,2rem) after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-3 focus-visible:after:outline-(--color-accent-soft,#8aa6f8)"
+    href={href}
+    aria-label={`${cta}: ${item.title}`}
+  >
+    {cta}
+    <svg
+      class="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </a>
+</li>

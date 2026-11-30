@@ -1,0 +1,44 @@
+---
+/**
+ * A rounded photo frame: the photo in greyscale under a 40% page-colour veil,
+ * or, without a photo, a neutral slot (surface-2 with a line-art image
+ * glyph). Anything in the default slot is centred on top (the client mark).
+ * Extra attributes (data-enter, data-stagger) go on the frame.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import type { ImageProp } from './content';
+
+interface Props extends HTMLAttributes<'div'> {
+  image?: ImageProp;
+  /** Accessible name of the neutral slot. */
+  slotLabel: string;
+}
+
+const { image, slotLabel, class: className, ...attrs } = Astro.props;
+const hasOverlay = Astro.slots.has('default');
+---
+
+<div
+  class:list={['relative overflow-hidden rounded-[1.5rem] bg-(--color-surface-2,#101636)', className]}
+  {...attrs}
+>
+  {
+    image ? (
+      <>
+        <img class="absolute inset-0 size-full object-cover grayscale" src={image.src} alt={image.alt} width="1200" height="560" loading="lazy" decoding="async" />
+        <div class="absolute inset-0 bg-[color-mix(in_srgb,var(--color-bg,#05071a)_40%,transparent)]" aria-hidden="true" />
+      </>
+    ) : (
+      <div class="absolute inset-0 grid place-items-center text-(--color-ink-dim,#777e90)" role="img" aria-label={slotLabel}>
+        {!hasOverlay && (
+          <svg class="size-12" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect x="6" y="9" width="36" height="30" rx="4" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="17" cy="19" r="3.5" stroke="currentColor" stroke-width="1.5" />
+            <path d="m6 33 10-9 8 7 6-5 12 10" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+          </svg>
+        )}
+      </div>
+    )
+  }
+  {hasOverlay && <div class="absolute inset-0 grid place-items-center"><slot /></div>}
+</div>

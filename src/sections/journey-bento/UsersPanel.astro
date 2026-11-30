@@ -1,0 +1,38 @@
+---
+/**
+ * Users widget: a big figure with a trend, then rows with an icon chip, a
+ * bold title and a line of text, on a grid panel.
+ */
+import GridPanel from './GridPanel.astro';
+import Icon from './Icon.astro';
+import StatFigure from './StatFigure.astro';
+import type { PanelRow } from './content';
+
+export interface Props {
+  stat: string;
+  trend?: string;
+  statLabel: string;
+  items: PanelRow[];
+}
+
+const { stat, trend, statLabel, items } = Astro.props;
+---
+
+<GridPanel class="px-[1.5625rem] pt-9 pb-6">
+  <StatFigure label={statLabel} stat={stat} trend={trend} />
+  <ul class="mt-[2.1875rem] mb-0 grid list-none gap-5 p-0" role="list">
+    {
+      items.map((row) => (
+        <li class="flex flex-col items-start gap-3 md:flex-row rounded-(--radius-button,0.75rem) bg-(--color-surface-3,#1a243d) p-4">
+          <span class="grid size-10 flex-none place-items-center rounded-lg bg-[color-mix(in_srgb,var(--color-ink,#ffffff)_12%,var(--color-surface-3,#1a243d))] text-(--color-ink,#ffffff)">
+            <Icon name={row.icon} size={20} />
+          </span>
+          <span class="min-w-0">
+            <span class="block text-[0.875rem] leading-[1.4875rem] font-bold text-(--color-ink,#ffffff)">{row.title}</span>
+            <span class="block text-[0.875rem] leading-[1.4875rem] font-light text-(--color-ink-muted,#9ea3bf)">{row.text}</span>
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+</GridPanel>

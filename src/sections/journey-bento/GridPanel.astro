@@ -1,0 +1,29 @@
+---
+/**
+ * A raised panel with faint grid lines behind its content (the product
+ * widget look). The grid is a decorative SVG pattern drawn in the line token.
+ */
+export interface Props {
+  /** Extra classes (padding, layout). */
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+
+/** Grid cell size in px. */
+const CELL = 94;
+// A unique pattern id per panel, so several panels on one page don't share one.
+const patternId = `peaky-grid-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<div class:list={['relative isolate overflow-hidden rounded-(--radius-panel,1rem) bg-(--color-surface-2,#101636)', className]}>
+  <svg aria-hidden="true" class="absolute inset-0 -z-1 size-full text-(--color-line,#1c2446)">
+    <defs>
+      <pattern height={CELL} id={patternId} patternUnits="userSpaceOnUse" width={CELL} x="-1" y="-1">
+        <path d={`M${CELL} 0V${CELL}H0`} fill="none" stroke="currentColor" stroke-width="1"></path>
+      </pattern>
+    </defs>
+    <rect fill={`url(#${patternId})`} height="100%" width="100%"></rect>
+  </svg>
+  <slot />
+</div>

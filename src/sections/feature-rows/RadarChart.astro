@@ -1,0 +1,78 @@
+---
+/**
+ * Radar chart mockup: a seven-day web of five rings, three overlapping series
+ * and value pills on the Mon axis. The series scale out from the centre when
+ * the card that contains it (group/chart) enters.
+ */
+import { RADAR_CENTER, RADAR_RADIUS, RADAR_VIEW, chartArt, radarDays, radarPoint, radarPolygon, radarRings, radarSeries } from './charts';
+
+/** Stroke and fill colour of each series. */
+const seriesColor = {
+  pink: chartArt.pink,
+  violet: chartArt.violet,
+  blue: 'var(--color-accent,#3a6ef2)',
+};
+/** Day labels sit this far outside the outer ring. */
+const LABEL_GAP = 24;
+const ringPolygon = (value: number) => radarPolygon(radarDays.map(() => value));
+---
+
+<svg
+  aria-label="Radar chart of activity by day of the week"
+  class="block h-auto w-full"
+  role="img"
+  viewBox={`0 0 ${RADAR_VIEW.width} ${RADAR_VIEW.height}`}
+>
+  <g class="text-(--color-line,#1c2446)" fill="none" stroke="currentColor" stroke-width="1">
+    {radarRings.map((value) => <polygon points={ringPolygon(value)} />)}
+    {
+      radarDays.map((_, i) => {
+        const [x, y] = radarPoint(i, 1000);
+        return <line x1={RADAR_CENTER.x} x2={x} y1={RADAR_CENTER.y} y2={y} />;
+      })
+    }
+  </g>
+  <g
+    class="origin-[170px_172px] [transform-box:view-box] group-data-[enter=hidden]/chart:scale-0 group-data-[enter=hidden]/chart:opacity-0 in-data-[motion=on]:[transition:scale_1.1s_cubic-bezier(0.22,1,0.36,1)_0.3s,opacity_0.6s_ease_0.3s]"
+  >
+    {
+      radarSeries.map((series) => (
+        <polygon
+          fill={seriesColor[series.color]}
+          fill-opacity="0.16"
+          points={radarPolygon(series.values)}
+          stroke={seriesColor[series.color]}
+          stroke-linejoin="round"
+          stroke-width="1.5"
+        />
+      ))
+    }
+  </g>
+  <g class="fill-(--color-ink-muted,#9ea3bf) text-[11px] font-light" text-anchor="middle">
+    {
+      radarDays.map((day, i) => {
+        const [x, y] = radarPoint(i, 1000 + (LABEL_GAP / RADAR_RADIUS) * 1000);
+        return (
+          <text dominant-baseline="middle" x={x} y={y}>
+            {day}
+          </text>
+        );
+      })
+    }
+  </g>
+  <g class="text-[9px]" text-anchor="middle">
+    {
+      radarRings.map((value) => {
+        const [x, y] = radarPoint(0, value);
+        return (
+          <g>
+            <rect class="fill-(--color-surface-3,#1a243d)" height="14" rx="7" width="36" x={x - 18} y={y - 7} />
+            <text class="fill-(--color-ink,#ffffff)" dominant-baseline="central" x={x} y={y + 0.5}>
+              {value.toLocaleString('en-US')}
+            </text>
+          </g>
+        );
+      })
+    }
+  </g>
+</svg>

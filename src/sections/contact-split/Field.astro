@@ -1,0 +1,40 @@
+---
+/**
+ * One labelled form field (input or textarea). Half-width fields share a row
+ * from 768px; every field is full width below that. Form fields are the one
+ * place with a border (1px line, accent when focused).
+ */
+import type { FormField } from './content';
+
+export interface Props {
+  field: FormField;
+  /** Prefix for the field id, unique per form. */
+  idPrefix: string;
+}
+
+const { field, idPrefix } = Astro.props;
+const fieldId = `${idPrefix}-${field.name}`;
+/** Browser autofill hints for the common field names. */
+const autofill: Record<string, string> = { firstName: 'given-name', lastName: 'family-name', email: 'email', phone: 'tel', company: 'organization' };
+const control =
+  'block w-full rounded-[0.75rem] border border-(--color-line,#1c2446) bg-(--color-surface-2,#101636) px-[1.0625rem] py-[0.6875rem] [font-family:inherit] text-[1rem] leading-[1.7] font-normal text-(--color-ink,#ffffff) outline-none [transition:border-color_0.2s] placeholder:text-(--color-ink-dim,#777e90) focus:border-(--color-accent,#3a6ef2) motion-reduce:transition-none';
+---
+
+<div class:list={['col-span-2', field.half && 'md:col-span-1']}>
+  <label class="mb-3.5 block text-[1rem] leading-[1.7] font-medium text-(--color-ink,#ffffff)" for={fieldId}>{field.label}</label>
+  {
+    field.type === 'textarea' ? (
+      <textarea class:list={[control, 'resize-y']} id={fieldId} name={field.name} placeholder={field.placeholder} required={field.required} rows="2" />
+    ) : (
+      <input
+        class={control}
+        id={fieldId}
+        name={field.name}
+        type={field.type ?? 'text'}
+        placeholder={field.placeholder}
+        required={field.required}
+        autocomplete={autofill[field.name] ?? 'off'}
+      />
+    )
+  }
+</div>

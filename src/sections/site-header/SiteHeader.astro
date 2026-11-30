@@ -1,0 +1,74 @@
+---
+/**
+ * Header with morphing menu: the logo at the left, the page links centred
+ * (an "Explore" button opens a three-column menu panel that grows out of it),
+ * and a call-to-action button at the right. Below 1024px a burger opens a
+ * drawer from the right. The header sits in the page flow (not sticky), as
+ * in the original design.
+ *
+ * Files: Logo.astro (the mark), content.ts (types and sample links),
+ * HeaderNav.tsx (React island: menu panel, burger and drawer) and
+ * use-dismiss.ts (Escape and outside-click closing).
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens
+ * with a fallback, so the section works in a project without them.
+ */
+import HeaderNav from './HeaderNav';
+import Logo from './Logo.astro';
+import { sampleCta, sampleLinks, sampleMenu, type Link, type MenuGroup } from './content';
+
+export interface Props {
+  /** Optional id on the root element. */
+  id?: string;
+  /** Brand name next to the logo mark. */
+  brand?: string;
+  /** Where the logo links to. */
+  homeHref?: string;
+  /** Label of the button that opens the page menu. */
+  menuLabel?: string;
+  /** Columns of the page menu (a title and its links each). */
+  menu?: MenuGroup[];
+  /** Links shown in the bar next to the menu button. */
+  links?: Link[];
+  /** Call-to-action button at the right; null hides it. */
+  cta?: Link | null;
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const {
+  id,
+  brand = 'Northpeak',
+  homeHref = '/',
+  menuLabel = 'Explore',
+  menu = sampleMenu,
+  links = sampleLinks,
+  cta = sampleCta,
+  class: className,
+} = Astro.props;
+
+const idBase = id ?? 'peaky-header';
+---
+
+<header
+  class:list={[
+    "relative z-40 font-(family-name:--font-sans,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#ffffff)",
+    className,
+  ]}
+  data-section="peaky-site-header"
+  id={id}
+>
+  <div class="relative mx-auto flex w-[min(100%_-_2.5rem,75rem)] items-center justify-between py-10 max-lg:py-4">
+    <a
+      href={homeHref}
+      class="inline-flex items-center gap-2 text-(--color-ink,#ffffff) no-underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent-soft,#8aa6f8)"
+      aria-label={`${brand} home`}
+    >
+      <Logo class="size-12 max-lg:size-10" />
+      <span class="text-[1.375rem] leading-[1.75rem] font-semibold tracking-[-0.02em] max-lg:text-[1.25rem]">{brand}</span>
+    </a>
+    <nav aria-label="Main" class="contents">
+      <HeaderNav client:load menuLabel={menuLabel} menu={menu} links={links} cta={cta} idBase={idBase} />
+    </nav>
+  </div>
+</header>

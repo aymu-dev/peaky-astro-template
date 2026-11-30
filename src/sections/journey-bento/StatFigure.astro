@@ -1,0 +1,32 @@
+---
+/** A big figure with an optional trend (rising arrow + percentage) and a label under it. */
+export interface Props {
+  stat: string;
+  trend?: string;
+  label: string;
+}
+
+const { stat, trend, label } = Astro.props;
+---
+
+<div>
+  <p class="m-0 flex flex-wrap items-center gap-x-2 gap-y-1">
+    <span
+      class="font-(family-name:--font-display,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-[2rem] leading-[3rem] tracking-[-0.0625rem] text-(--color-ink,#ffffff) md:text-[2.5rem] md:leading-[3.5rem]"
+    >
+      {stat}
+    </span>
+    {
+      trend && (
+        <span class="inline-flex items-center gap-1.5 text-[0.875rem] leading-[1.4875rem] font-semibold text-(--color-ink,#ffffff)">
+          <svg aria-hidden="true" class="text-(--color-accent,#3a6ef2)" fill="none" height="16" viewBox="0 0 16 16" width="16">
+            <path d="m1.5 11.5 4-4 3 3 5.5-5.5M10 5h4v4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path>
+          </svg>
+          <span class="sr-only">up </span>
+          {trend}
+        </span>
+      )
+    }
+  </p>
+  <p class="m-0 text-[1rem] leading-[1.8rem] text-(--color-ink-muted,#9ea3bf)">{label}</p>
+</div>

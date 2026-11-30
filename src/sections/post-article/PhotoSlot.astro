@@ -1,0 +1,19 @@
+---
+/**
+ * The neutral photo slot shown when no photo is passed: a surface-2 box with
+ * a centred line-art image glyph. It fills its parent.
+ */
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<div class="grid size-full place-items-center bg-(--color-surface-2,#101636) text-(--color-ink-dim,#777e90)" role="img" aria-label={label}>
+  <svg class="size-12" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+    <rect x="6" y="9" width="36" height="30" rx="4" stroke="currentColor" stroke-width="1.5" />
+    <circle cx="17" cy="19" r="3.5" stroke="currentColor" stroke-width="1.5" />
+    <path d="m6 33 10-9 8 7 6-5 12 10" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+  </svg>
+</div>

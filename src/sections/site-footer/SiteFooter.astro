@@ -1,0 +1,108 @@
+---
+/**
+ * Glow footer: logo, a short divider and a two-line tagline at the left, the
+ * main links at the right; a hairline rule; then copyright, legal links and
+ * social icons. A blue light rises from the bottom edge (the theme's glow).
+ *
+ * Files: Logo.astro (the mark) and content.ts (types, sample links, social
+ * icon paths). No JavaScript.
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens
+ * with a fallback, so the section works in a project without them.
+ */
+import Logo from './Logo.astro';
+import { sampleLegalLinks, samplePrimaryLinks, sampleSocials, socialIcons, type Link, type Social } from './content';
+
+export interface Props {
+  /** Optional id on the root element. */
+  id?: string;
+  /** Brand name next to the logo mark. */
+  brand?: string;
+  /** Where the logo links to. */
+  homeHref?: string;
+  /** Short line beside the logo. */
+  tagline?: string;
+  /** Links at the right of the top row. */
+  primaryLinks?: Link[];
+  /** Links in the middle of the bottom row. */
+  legalLinks?: Link[];
+  /** Copyright notice, one item per line. */
+  copyright?: string[];
+  /** Social icon links at the right of the bottom row. */
+  socials?: Social[];
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const {
+  id,
+  brand = 'Northpeak',
+  homeHref = '/',
+  tagline = 'Clear tools that help your business move forward with confidence',
+  primaryLinks = samplePrimaryLinks,
+  legalLinks = sampleLegalLinks,
+  copyright = ['Copyright © 2026 Northpeak.', 'All rights reserved'],
+  socials = sampleSocials,
+  class: className,
+} = Astro.props;
+
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent-soft,#8aa6f8)';
+const link = `text-[1rem] leading-[1.7rem] font-light text-(--color-ink-muted,#9ea3bf) no-underline transition-colors duration-200 hover:text-(--color-ink,#ffffff) ${focusRing}`;
+---
+
+<footer
+  class:list={[
+    "relative isolate overflow-hidden font-(family-name:--font-sans,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#ffffff)",
+    className,
+  ]}
+  data-section="peaky-site-footer"
+  id={id}
+>
+  <!-- The blue light from the bottom edge: a wide ellipse, brighter at the right. -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-x-0 bottom-0 -z-1 h-[15rem] bg-[radial-gradient(75%_100%_at_62%_120%,color-mix(in_srgb,var(--color-glow,#2f5bff)_92%,transparent)_0%,color-mix(in_srgb,var(--color-glow,#2f5bff)_45%,transparent)_45%,transparent_78%)] max-md:h-[12rem]"
+  >
+  </div>
+  <div class="mx-auto w-[min(100%_-_2.5rem,75rem)] pt-[6.25rem] pb-[3.5rem] max-md:pt-16 max-md:pb-14">
+    <div class="flex items-center justify-between gap-8 border-b border-b-(--color-line,#1c2446) pb-[2.875rem] max-lg:flex-col max-lg:items-start">
+      <div class="flex items-center gap-8 max-md:flex-col max-md:items-start max-md:gap-5">
+        <a href={homeHref} class:list={['inline-flex items-center gap-2 text-(--color-ink,#ffffff) no-underline', focusRing]} aria-label={`${brand} home`}>
+          <Logo class="size-14" />
+          <span class="text-[1.75rem] leading-[2.25rem] font-semibold tracking-[-0.02em]">{brand}</span>
+        </a>
+        <span aria-hidden="true" class="h-6 w-px bg-(--color-ink,#ffffff) max-md:hidden"></span>
+        <p class="m-0 max-w-[26.25rem] text-[1rem] leading-[1.8rem] text-(--color-ink-muted,#9ea3bf)">{tagline}</p>
+      </div>
+      <ul class="m-0 flex list-none flex-wrap gap-x-8 gap-y-3 p-0 max-md:flex-col max-md:gap-y-[1.9rem]" role="list">
+        {primaryLinks.map((item) => <li><a href={item.href} class={link}>{item.label}</a></li>)}
+      </ul>
+    </div>
+    <div class="grid grid-cols-[22.9375rem_1fr_auto] items-center gap-y-6 pt-[3.25rem] max-lg:grid-cols-[1fr_auto] max-md:grid-cols-1 max-md:pt-8">
+      <p class="m-0 text-[1rem] leading-[1.8rem] text-(--color-ink-muted,#9ea3bf) max-md:order-2">
+        {copyright.map((line, index) => <>{index > 0 && <br />}{line}</>)}
+      </p>
+      <ul class="m-0 flex list-none gap-7 p-0 max-lg:order-3 max-md:order-1 max-md:flex-col max-md:gap-5" role="list">
+        {legalLinks.map((item) => <li><a href={item.href} class={link}>{item.label}</a></li>)}
+      </ul>
+      <ul class="m-0 flex list-none items-center gap-6 p-0 max-md:order-3" role="list">
+        {
+          socials.map((social) => (
+            <li>
+              <a
+                href={social.href}
+                aria-label={social.label}
+                class:list={['block text-(--color-ink,#ffffff) transition-opacity duration-200 hover:opacity-70', focusRing]}
+                rel="noopener"
+              >
+                <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
+                  <path d={socialIcons[social.name]} fill="currentColor" fill-rule="evenodd" />
+                </svg>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</footer>

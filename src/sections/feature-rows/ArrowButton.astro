@@ -1,0 +1,35 @@
+---
+/**
+ * The theme's primary button: accent fill, 59px tall, a label and an up-right
+ * arrow that nudges on hover while the fill lightens.
+ */
+export interface Props {
+  href: string;
+  label: string;
+  /** Extra classes (layout only). */
+  class?: string;
+}
+
+const { href, label, class: className } = Astro.props;
+---
+
+<a
+  class:list={[
+    'group/button inline-flex min-h-[3.6875rem] items-center gap-2 rounded-(--radius-button,0.75rem) bg-(--color-accent,#3a6ef2) px-6 text-[1rem] leading-[1.7rem] font-medium text-(--color-accent-ink,#ffffff) no-underline transition-[background-color] duration-200 hover:bg-[color-mix(in_srgb,var(--color-accent,#3a6ef2)_92%,#ffffff)] motion-reduce:transition-none',
+    'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent-soft,#8aa6f8)',
+    className,
+  ]}
+  href={href}
+>
+  <span>{label}</span>
+  <svg
+    aria-hidden="true"
+    class="transition-transform duration-200 group-hover/button:translate-x-0.5 group-hover/button:-translate-y-0.5 motion-reduce:transition-none"
+    fill="none"
+    height="16"
+    viewBox="0 0 16 16"
+    width="16"
+  >
+    <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"></path>
+  </svg>
+</a>

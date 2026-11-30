@@ -1,0 +1,146 @@
+---
+/**
+ * Featured story: a centred page heading and intro over one wide card. Left,
+ * the date, a 32px title, the excerpt and a blue button; right, the photo
+ * (greyscale) with a green category tag. Below 1024px the photo sits on top.
+ *
+ * Files in this folder:
+ *   content.ts          sample copy and the post type
+ *   PhotoSlot.astro     the neutral slot shown without a photo
+ *   SectionMotion.tsx   React island: heading and card fade up as they enter
+ *   use-section-motion.ts, reveal.ts   the island's hook and reveal classes
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens
+ * with a fallback.
+ */
+import PhotoSlot from './PhotoSlot.astro';
+import SectionMotion from './SectionMotion';
+import { reveal } from './reveal';
+import { defaultCta, defaultHrefBase, defaultIntro, defaultPost, defaultTitle, type FeaturedPost } from './content';
+
+export interface Props {
+  /** Optional id on the root element. */
+  id?: string;
+  /** Heading element for the title: h1 when the section opens the page. The card title sits one level below. */
+  headingLevel?: 'h1' | 'h2';
+  title?: string;
+  /** Paragraph under the heading; empty hides it. */
+  intro?: string;
+  /** Button label. */
+  cta?: string;
+  /** Start of the button link; the post's slug is appended. */
+  hrefBase?: string;
+  /** The featured post. */
+  post?: FeaturedPost;
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const {
+  id,
+  headingLevel = 'h2',
+  title = defaultTitle,
+  intro = defaultIntro,
+  cta = defaultCta,
+  hrefBase = defaultHrefBase,
+  post = defaultPost,
+  class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+const CardTitle = headingLevel === 'h1' ? 'h2' : 'h3';
+---
+
+<section
+  class:list={[
+    'bg-(--color-bg,#05071a) pt-11 pb-0 font-(family-name:--font-sans,"Sora_Variable",ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#ffffff) lg:pt-[4.6875rem]',
+    className,
+  ]}
+  data-section="peaky-blog-featured"
+  id={id}
+>
+  <div class="mx-auto w-[min(100%_-_2.5rem,75rem)]">
+    <div class="mx-auto max-w-[47.25rem] text-center">
+      <Heading
+        class:list={[
+          'font-(family-name:--font-display,"Sora_Variable",ui-sans-serif,system-ui,sans-serif) text-[2.25rem] leading-[2.5875rem] font-normal tracking-[-0.1875rem] text-balance md:text-[3.5rem] md:leading-[1.15] lg:text-[4.5rem] lg:leading-[5.175rem]',
+          reveal.rise,
+        ]}
+        data-enter
+        data-stagger="head"
+      >
+        {title}
+      </Heading>
+      {
+        intro && (
+          <p
+            class:list={['mx-auto mt-4 max-w-[33.75rem] text-[1rem] leading-[1.7rem] font-light text-(--color-ink-muted,#9ea3bf)', reveal.rise]}
+            data-enter
+            data-stagger="head"
+          >
+            {intro}
+          </p>
+        )
+      }
+    </div>
+
+    <article
+      class:list={[
+        'mt-10 grid items-center gap-6 rounded-(--radius-card,2rem) bg-(--color-surface,#0a0e28) p-5 lg:mt-15 lg:grid-cols-[1fr_31.125rem] lg:gap-10 lg:p-10',
+        reveal.rise,
+      ]}
+      data-item="post"
+      data-enter
+      data-stagger="head"
+    >
+      <div class="relative aspect-[310/260] overflow-hidden rounded-[1.5rem] lg:order-2 lg:aspect-auto lg:h-96">
+        {
+          post.photo ? (
+            <img
+              class="size-full object-cover grayscale"
+              src={post.photo.src}
+              alt={post.photo.alt}
+              width="900"
+              height="680"
+              loading="eager"
+              decoding="async"
+            />
+          ) : (
+            <PhotoSlot label="Post photo placeholder" />
+          )
+        }
+        <span
+          class="absolute top-5 right-5 rounded-(--radius-pill,999px) bg-(--color-success,#47cc88) px-4 py-2 text-[0.625rem] leading-[1.0625rem] font-semibold text-(--color-success-ink,#05071a)"
+        >
+          {post.category}
+        </span>
+      </div>
+
+      <div class="flex flex-col items-start lg:order-1">
+        <time class="text-[1rem] leading-[1.7rem] font-light text-(--color-ink-muted,#9ea3bf)" datetime={post.isoDate}>{post.date}</time>
+        <CardTitle
+          class="mt-5 font-(family-name:--font-display,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-[2rem] leading-[2.8rem] font-normal tracking-[-0.0625rem] lg:mt-8"
+        >
+          {post.title}
+        </CardTitle>
+        <p class="mt-4 text-[1rem] leading-[1.7rem] font-light text-(--color-ink-muted,#9ea3bf)">{post.excerpt}</p>
+        <a
+          class="group mt-5 inline-flex items-center gap-2.5 rounded-(--radius-button,0.75rem) bg-(--color-accent,#3a6ef2) px-6 py-4 text-[1rem] leading-[1.7rem] font-medium text-(--color-accent-ink,#ffffff) [transition:background-color_0.25s] hover:bg-[color-mix(in_srgb,var(--color-accent,#3a6ef2)_92%,white)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent-soft,#8aa6f8) lg:mt-8"
+          href={`${hrefBase}${post.slug}`}
+          aria-label={`${cta}: ${post.title}`}
+        >
+          {cta}
+          <svg
+            class="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+      </div>
+    </article>
+  </div>
+  <SectionMotion client:load />
+</section>

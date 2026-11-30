@@ -1,0 +1,30 @@
+---
+/** A table value: a green check (true), a dim dash (false) or a short text. */
+export interface Props {
+  value: boolean | string;
+}
+
+const { value } = Astro.props;
+---
+
+{
+  value === true && (
+    <>
+      <svg aria-hidden="true" class="inline-block text-(--color-success,#47cc88)" fill="none" height="16" viewBox="0 0 16 16" width="16">
+        <path d="m3 8.5 3.2 3.2L13 4.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" />
+      </svg>
+      <span class="sr-only">Included</span>
+    </>
+  )
+}
+{
+  value === false && (
+    <>
+      <svg aria-hidden="true" class="inline-block text-(--color-ink-dim,#777e90)" fill="none" height="16" viewBox="0 0 16 16" width="16">
+        <path d="M4 8h8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" />
+      </svg>
+      <span class="sr-only">Not included</span>
+    </>
+  )
+}
+{typeof value === 'string' && <span class="text-[1rem] leading-[1.7rem] font-medium text-(--color-ink,#ffffff)">{value}</span>}

@@ -1,0 +1,22 @@
+---
+/**
+ * The sample client's mark, drawn large over the cover photo: an original
+ * faceted green gem glyph (drawn for this theme) beside the client's name.
+ * 28 x 44px glyph and 24px name below 768px; 70 x 110px glyph and 62px name
+ * from 768px. The two green facets read --color-success.
+ */
+interface Props {
+  name: string;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+---
+
+<span class:list={['inline-flex items-center gap-2.5 md:gap-6', className]}>
+  <svg class="h-11 w-7 shrink-0 md:h-[6.875rem] md:w-[4.375rem]" viewBox="0 0 28 44" fill="none" aria-hidden="true">
+    <path d="M16 0 3 24h9L9 44l16-26h-9z" class="fill-(--color-success,#47cc88)" />
+    <path d="M16 0 12 24 9 44l16-26h-9z" class="fill-[color-mix(in_srgb,var(--color-success,#47cc88)_60%,black)]" />
+  </svg>
+  <span class="text-[1.5rem] leading-[2.1rem] font-semibold text-(--color-ink,#ffffff) md:text-[3.875rem] md:leading-[4.5rem]">{name}</span>
+</span>

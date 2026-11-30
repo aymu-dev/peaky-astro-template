@@ -1,0 +1,135 @@
+---
+/**
+ * Testimonial grid: a centred heading and intro over a three-column grid of
+ * quote cards. Each card shows the quote, then a footer row (above a hairline)
+ * with the name, the role and a square avatar with rounded corners. The grid
+ * stacks to one column below 768px.
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens
+ * with a fallback. SectionMotion.tsx (a React island) fades the heading and
+ * the cards up as they scroll in; without JavaScript, and with reduced motion,
+ * everything shows in place.
+ */
+import SectionMotion from './SectionMotion';
+import { reveal } from './reveal';
+import { defaultIntro, defaultItems, defaultTitle, type Testimonial } from './content';
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Heading element for the title, so the section can sit below another heading. */
+  headingLevel?: 'h1' | 'h2';
+  /** Centred section heading. */
+  title?: string;
+  /** Muted paragraph under the heading; empty hides it. */
+  intro?: string;
+  /** The quote cards, in reading order (six fill two rows of three). */
+  items?: Testimonial[];
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const {
+  id,
+  headingLevel = 'h2',
+  title = defaultTitle,
+  intro = defaultIntro,
+  items = defaultItems,
+  class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+---
+
+<section
+  class:list={[
+    "bg-(--color-bg,#05071a) pt-[3.125rem] pb-[4.375rem] font-(family-name:--font-sans,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#ffffff)",
+    className,
+  ]}
+  data-section="peaky-testimonial-grid"
+  id={id}
+>
+  <div class="mx-auto w-[min(100%_-_2.5rem,75rem)]">
+    <header class="mx-auto max-w-[45.625rem] text-center">
+      <Heading
+        class:list={[
+          "m-0 font-(family-name:--font-display,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-[2rem] leading-[3rem] font-normal tracking-[-0.125rem] md:text-[3.75rem] md:leading-[4.5rem]",
+          reveal.rise,
+        ]}
+        data-enter
+        data-stagger="head"
+      >
+        {title}
+      </Heading>
+      {
+        intro && (
+          <p
+            class:list={[
+              'mx-auto mt-4 mb-0 max-w-[41.25rem] px-[1.125rem] text-[1rem] leading-[1.8] text-(--color-ink-muted,#9ea3bf) md:px-0',
+              reveal.rise,
+            ]}
+            data-enter
+            data-stagger="head"
+          >
+            {intro}
+          </p>
+        )
+      }
+    </header>
+    <ul class="m-0 mt-10 grid list-none grid-cols-1 gap-6 p-0 md:mt-15 md:grid-cols-3" role="list">
+      {
+        items.map((item) => (
+          <li
+            class:list={[
+              'flex flex-col justify-center overflow-hidden rounded-(--radius-card,2rem) bg-(--color-surface,#0a0e28)',
+              reveal.rise,
+            ]}
+            data-item="testimonial"
+            data-enter
+            data-stagger="cards"
+          >
+            <figure class="m-0">
+              <blockquote class="m-0 px-[1.8125rem] pt-10 pb-[2.375rem]">
+                <p class="m-0 text-[1rem] leading-[1.8] text-[color-mix(in_srgb,var(--color-ink,#ffffff)_80%,transparent)]">{item.quote}</p>
+              </blockquote>
+              <figcaption class="flex items-center justify-between gap-2.5 border-t border-t-(--color-line,#1c2446) p-6">
+                <span class="min-w-0">
+                  <span class="block text-[1rem] leading-[1.7] font-medium">{item.name}</span>
+                  <span class="block text-[0.875rem] leading-[1.7] font-light text-[color-mix(in_srgb,var(--color-ink,#ffffff)_60%,transparent)]">
+                    {item.role}
+                  </span>
+                </span>
+                {
+                  item.photo ? (
+                    <img
+                      class="size-15 shrink-0 rounded-(--radius-panel,1rem) object-cover"
+                      src={item.photo.src}
+                      alt={item.photo.alt}
+                      width="60"
+                      height="60"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <span
+                      class="grid size-15 shrink-0 place-items-center rounded-(--radius-panel,1rem) bg-(--color-surface-2,#101636) text-(--color-ink-dim,#777e90)"
+                      role="img"
+                      aria-label={`Photo placeholder for ${item.name}`}
+                    >
+                      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="16" rx="3" />
+                        <circle cx="9" cy="10" r="2" />
+                        <path d="M21 16l-5-5-9 9" />
+                      </svg>
+                    </span>
+                  )
+                }
+              </figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <SectionMotion client:idle />
+</section>

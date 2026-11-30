@@ -1,0 +1,133 @@
+---
+/**
+ * Blog grid: a centred heading and intro, a row of category pills that
+ * filter the posts, then a two-column grid of post cards (greyscale photo
+ * with a green tag, date, title, excerpt, "Read the Full Post" link).
+ *
+ * Files in this folder:
+ *   content.ts          sample copy and the post type
+ *   PostCard.astro      one card
+ *   PhotoSlot.astro     the neutral slot shown without a photo
+ *   BlogFilter.tsx      React island: the pills filter the grid (use-blog-filter.ts);
+ *                       without JavaScript every post shows
+ *   SectionMotion.tsx   React island: heading and cards fade up as they enter
+ *   use-section-motion.ts, reveal.ts   the motion hook and reveal classes
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens
+ * with a fallback.
+ */
+import BlogFilter from './BlogFilter';
+import PostCard from './PostCard.astro';
+import SectionMotion from './SectionMotion';
+import { reveal } from './reveal';
+import {
+  defaultCategories,
+  defaultCta,
+  defaultHrefBase,
+  defaultIntro,
+  defaultPosts,
+  defaultTitle,
+  type PostItem,
+} from './content';
+
+export interface Props {
+  /** Optional id on the root element. */
+  id?: string;
+  /** Heading element for the title; card titles sit one level below. */
+  headingLevel?: 'h1' | 'h2';
+  title?: string;
+  /** Paragraph under the heading; empty hides it. */
+  intro?: string;
+  /** Filter pills; the first shows every post, the others match a post's category. An empty list hides the pills. */
+  categories?: string[];
+  /** Link text on every card. */
+  cta?: string;
+  /** Start of each card's link; the post's slug is appended. */
+  hrefBase?: string;
+  /** The posts, in order. */
+  posts?: PostItem[];
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const {
+  id,
+  headingLevel = 'h2',
+  title = defaultTitle,
+  intro = defaultIntro,
+  categories = defaultCategories,
+  cta = defaultCta,
+  hrefBase = defaultHrefBase,
+  posts = defaultPosts,
+  class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+const cardTitle = headingLevel === 'h1' ? 'h3' : 'h4';
+---
+
+<section
+  class:list={[
+    'bg-(--color-bg,#05071a) pt-25 pb-0 font-(family-name:--font-sans,"Sora_Variable",ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#ffffff) lg:pt-[10.625rem]',
+    className,
+  ]}
+  data-section="peaky-blog-grid"
+  id={id}
+>
+  <div class="mx-auto w-[min(100%_-_2.5rem,75rem)]">
+    <div class="mx-auto max-w-[47.25rem] text-center">
+      <Heading
+        class:list={[
+          'font-(family-name:--font-display,"Sora_Variable",ui-sans-serif,system-ui,sans-serif) text-[2rem] leading-[3rem] font-normal tracking-[-0.0625rem] md:text-[2.5rem] md:leading-[3.5rem]',
+          reveal.rise,
+        ]}
+        data-enter
+        data-stagger="head"
+      >
+        {title}
+      </Heading>
+      {
+        intro && (
+          <p
+            class:list={['mx-auto mt-4 max-w-[33.75rem] text-[1rem] leading-[1.7rem] font-light text-(--color-ink-muted,#9ea3bf)', reveal.rise]}
+            data-enter
+            data-stagger="head"
+          >
+            {intro}
+          </p>
+        )
+      }
+    </div>
+
+    {
+      categories.length > 0 && (
+        <div
+          class:list={['mt-[3.375rem] flex flex-wrap justify-center gap-x-0 gap-y-[1.875rem]', reveal.fade]}
+          role="group"
+          aria-label="Filter posts by category"
+          data-enter
+          data-stagger="head"
+        >
+          {categories.map((category, index) => (
+            <button
+              type="button"
+              class="cursor-pointer rounded-(--radius-pill,999px) px-4 py-0.5 text-[1rem] leading-[1.7rem] font-medium text-(--color-ink-muted,#9ea3bf) [transition:background-color_0.25s,color_0.25s] hover:text-(--color-ink,#ffffff) focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent-soft,#8aa6f8) aria-pressed:bg-(--color-surface-3,#1a243d) aria-pressed:text-(--color-ink,#ffffff)"
+              data-filter={index === 0 ? '' : category}
+              data-item="feature"
+              aria-pressed={index === 0 ? 'true' : 'false'}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+      )
+    }
+    <p class="sr-only" aria-live="polite" data-filter-status></p>
+
+    <ul class="mt-10 grid gap-10 md:grid-cols-2 lg:mt-15" role="list">
+      {posts.map((post) => <PostCard post={post} href={`${hrefBase}${post.slug}`} cta={cta} titleTag={cardTitle} />)}
+    </ul>
+  </div>
+  <BlogFilter client:idle />
+  <SectionMotion client:idle />
+</section>

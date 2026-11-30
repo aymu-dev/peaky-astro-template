@@ -1,0 +1,143 @@
+---
+/**
+ * Centred hero with dashboard: a pill badge, a large two-line headline, a short
+ * intro, a primary and a secondary button, and a wide product dashboard mockup
+ * that rises out of a blue glow. The dashboard is cut by the section's bottom
+ * edge, as in the original design.
+ *
+ * Files: content.ts (types, sample copy, the dashboard's entrance classes),
+ * assets/dashboard.png (an original product mockup, drawn at 2x and shown at half size), and the motion kit
+ * (SectionMotion.tsx, use-section-motion.ts, reveal.ts): on load the badge,
+ * headline, intro and buttons fade up one after another and the dashboard
+ * rises 150px. Without JavaScript or with reduced motion everything shows in
+ * place.
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens
+ * with a fallback, so the section works in a project without them.
+ */
+import SectionMotion from './SectionMotion';
+import dashboard from './assets/dashboard.png';
+import { dashboardRise, sample, type Link } from './content';
+import { reveal } from './reveal';
+
+export interface Props {
+  /** Optional id on the root element. */
+  id?: string;
+  /** Heading element for the title. */
+  headingLevel?: 'h1' | 'h2';
+  /** Small pill above the headline; null hides it. */
+  badge?: Link | null;
+  /** Headline, one item per line. */
+  title?: string[];
+  /** Short paragraph under the headline. */
+  intro?: string;
+  /** Blue button with an arrow; null hides it. */
+  primary?: Link | null;
+  /** Dark button next to it; null hides it. */
+  secondary?: Link | null;
+  /** Alt text of the dashboard mockup. */
+  dashboardAlt?: string;
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const {
+  id,
+  headingLevel = 'h1',
+  badge = sample.badge,
+  title = sample.title,
+  intro = sample.intro,
+  primary = sample.primary,
+  secondary = sample.secondary,
+  dashboardAlt = 'Product dashboard with a summary of clients and revenue, a cash-flow bar chart and the latest payments',
+  class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent-soft,#8aa6f8)';
+const button =
+  'inline-flex h-[3.6875rem] items-center justify-center gap-3 rounded-(--radius-button,0.75rem) px-6 text-[1rem] leading-[1.7rem] font-medium no-underline transition-colors duration-200';
+---
+
+<section
+  class:list={[
+    "relative isolate overflow-hidden font-(family-name:--font-sans,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#ffffff)",
+    className,
+  ]}
+  data-section="peaky-hero-dashboard"
+  id={id}
+>
+  <div class="mx-auto flex w-[min(100%_-_2.5rem,75rem)] flex-col items-center pt-10 text-center max-md:pt-14">
+    {
+      badge && (
+        <a
+          href={badge.href}
+          data-enter
+          data-stagger="hero"
+          class:list={[
+            'inline-flex h-[2.125rem] items-center rounded-(--radius-pill,999px) bg-(--color-surface-2,#101636) px-4 text-[0.875rem] leading-[1.4875rem] font-light text-(--color-ink,#ffffff) no-underline transition-colors duration-200 hover:bg-(--color-surface-3,#1a243d) max-md:text-[1rem]',
+            focusRing,
+            reveal.rise,
+          ]}
+        >
+          {badge.label}
+        </a>
+      )
+    }
+    <Heading
+      data-enter
+      data-stagger="hero"
+      class:list={[
+        'mt-8 mb-0 max-w-[51.25rem] text-[5rem] leading-[5.75rem] font-normal tracking-[-0.1875rem] text-balance max-lg:text-[3.75rem] max-lg:leading-[4.25rem] max-md:mt-9 max-md:text-[2.625rem] max-md:leading-[3.019rem]',
+        reveal.rise,
+      ]}
+    >
+      {title.map((line, index) => <>{index > 0 && <br class="max-md:hidden" />}{index > 0 && ' '}{line}</>)}
+    </Heading>
+    {
+      intro && (
+        <p
+          data-enter
+          data-stagger="hero"
+          class:list={['mt-2.5 mb-0 max-w-[35.375rem] text-[1rem] leading-[1.8rem] text-(--color-ink-muted,#9ea3bf) max-md:mt-4', reveal.rise]}
+        >
+          {intro}
+        </p>
+      )
+    }
+    {
+      (primary || secondary) && (
+        <div data-enter data-stagger="hero" class:list={['mt-8 flex flex-wrap justify-center gap-[1.0625rem] max-md:flex-col max-md:items-center max-md:gap-2.5', reveal.rise]}>
+          {primary && (
+            <a href={primary.href} class:list={[button, 'group/primary bg-(--color-accent,#3a6ef2) text-(--color-accent-ink,#ffffff) hover:bg-[color-mix(in_srgb,var(--color-accent,#3a6ef2)_88%,white)]', focusRing]}>
+              {primary.label}
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" class="transition-transform duration-200 group-hover/primary:translate-x-0.5 group-hover/primary:-translate-y-0.5 motion-reduce:transition-none">
+                <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          )}
+          {secondary && (
+            <a href={secondary.href} class:list={[button, 'bg-(--color-surface-2,#101636) text-(--color-ink,#ffffff) hover:bg-(--color-surface-3,#1a243d)', focusRing]}>
+              {secondary.label}
+            </a>
+          )}
+        </div>
+      )
+    }
+  </div>
+
+  <!-- The dashboard and the blue light behind it. The section's bottom edge cuts the mockup. -->
+  <div class="relative mx-auto mt-[6.25rem] w-[min(100%_-_2.5rem,59.5rem)] max-md:mt-[5.625rem]">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute top-[-7rem] left-1/2 -z-1 h-[72rem] w-[min(118rem,230vw)] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,transparent_50%,color-mix(in_srgb,var(--color-glow,#2f5bff)_55%,transparent)_68%,var(--color-glow,#2f5bff)_80%,transparent_97%)] blur-[2.5rem] max-md:top-[-4rem] max-md:h-[30rem]"
+    >
+    </div>
+    <div class="h-[30.625rem] overflow-hidden max-md:h-auto max-md:aspect-[952/490]">
+      <div data-enter class={dashboardRise}>
+        <img src={dashboard.src} width={dashboard.width / 2} height={dashboard.height / 2} alt={dashboardAlt} loading="eager" decoding="async" class="block h-auto w-full" />
+      </div>
+    </div>
+  </div>
+  <SectionMotion client:load />
+</section>

@@ -1,0 +1,12 @@
+---
+/** Blog list: posts live in src/content/blog.ts. */
+import PageLayout from '../../layouts/PageLayout.astro';
+import BlogFeatured from '../../sections/blog-featured/BlogFeatured.astro';
+import BlogGrid from '../../sections/blog-grid/BlogGrid.astro';
+import { blogPage, categories, featuredPost, posts } from '../../content/blog';
+---
+
+<PageLayout title="Blog" description="News, guides and ideas on modern finance from the Peaky team.">
+  <BlogFeatured {...blogPage.hero} post={featuredPost} />
+  <BlogGrid {...blogPage.grid} categories={categories} posts={posts} />
+</PageLayout>

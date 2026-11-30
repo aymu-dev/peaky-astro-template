@@ -1,0 +1,78 @@
+---
+/**
+ * One post card: greyscale photo with a green category tag, date, title,
+ * excerpt and a "Read the Full Post" link. The link's `after:` overlay covers
+ * the whole card. `data-category` is what the filter pills match.
+ */
+import PhotoSlot from './PhotoSlot.astro';
+import type { PostItem } from './content';
+
+interface Props {
+  post: PostItem;
+  href: string;
+  cta: string;
+  /** Heading element for the card title. */
+  titleTag: 'h3' | 'h4';
+}
+
+const { post, href, cta, titleTag: Title } = Astro.props;
+
+/**
+ * reveal.rise (see reveal.ts) with the card's own hover transition folded into
+ * one literal transition, so the fade-up does not cancel the hover fade.
+ */
+const cardReveal =
+  'data-[enter=hidden]:translate-y-[3.125rem] data-[enter=hidden]:opacity-0 in-data-[motion=on]:[transition:background-color_0.3s,opacity_0.8s_cubic-bezier(0.22,1,0.36,1)_calc(var(--reveal-index,0)*90ms),translate_0.9s_cubic-bezier(0.22,1,0.36,1)_calc(var(--reveal-index,0)*90ms)]';
+---
+
+<li
+  class:list={[
+    'group relative flex flex-col rounded-(--radius-card,2rem) bg-(--color-surface,#0a0e28) p-5 [transition:background-color_0.3s] hover:bg-(--color-surface-2,#101636) has-focus-visible:bg-(--color-surface-2,#101636) data-[filtered=out]:hidden lg:p-10',
+    cardReveal,
+  ]}
+  data-item="post"
+  data-category={post.category}
+  data-enter
+  data-stagger="cards"
+>
+  <div class="relative aspect-[496/382] overflow-hidden rounded-[1.5rem]">
+    {
+      post.photo ? (
+        <img
+          class="size-full object-cover grayscale"
+          src={post.photo.src}
+          alt={post.photo.alt}
+          width="900"
+          height="700"
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        <PhotoSlot label="Post photo placeholder" />
+      )
+    }
+    <span
+      class="absolute top-5 right-5 rounded-(--radius-pill,999px) bg-(--color-success,#47cc88) px-4 py-2 text-[0.625rem] leading-[1.0625rem] font-semibold text-(--color-success-ink,#05071a)"
+    >
+      {post.category}
+    </span>
+  </div>
+  <time class="mt-6 text-[1rem] leading-[1.7rem] font-light text-(--color-ink-muted,#9ea3bf)" datetime={post.isoDate}>{post.date}</time>
+  <Title class="mt-8 text-[1.5rem] leading-[2.1rem] font-normal text-(--color-ink,#ffffff)">{post.title}</Title>
+  <p class="mt-4 mb-8 text-[1rem] leading-[1.7rem] font-light text-(--color-ink-muted,#9ea3bf) md:min-h-[5.1rem]">{post.excerpt}</p>
+  <a
+    class="mt-auto inline-flex items-center gap-3 self-start text-[1rem] leading-[1.7rem] font-medium text-(--color-ink,#ffffff) after:absolute after:inset-0 after:rounded-(--radius-card,2rem) after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-3 focus-visible:after:outline-(--color-accent-soft,#8aa6f8)"
+    href={href}
+    aria-label={`${cta}: ${post.title}`}
+  >
+    {cta}
+    <svg
+      class="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </a>
+</li>
