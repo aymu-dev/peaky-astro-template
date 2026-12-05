@@ -140,8 +140,9 @@ site you already have, your AI coding tool can add it for you. Connect the [Aymu
 npx aymu add section <section id>
 ```
 
-You'll find the id and a ready prompt on each section's page on [aymu.dev](https://aymu.dev/templates/peaky?utm_source=github&utm_medium=readme&utm_campaign=peaky&utm_content=sections). A free
-Aymu account is enough for Peaky's sections. You see the planned file changes before anything is written.
+Browse [Peaky's sections on aymu.dev](https://aymu.dev/library/sections?template=peaky&utm_source=github&utm_medium=readme&utm_campaign=peaky&utm_content=sections). Sign in with a free
+account and each section's page gives you its install command and a ready prompt. You see the planned file
+changes before anything is written.
 
 ## Fonts
 
