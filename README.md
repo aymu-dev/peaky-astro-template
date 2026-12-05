@@ -130,6 +130,19 @@ Each folder in `src/sections/` is one section. Sections:
 - use Tailwind utility classes only, and never restyle the rest of the page;
 - work without JavaScript, are keyboard operable and respect `prefers-reduced-motion`.
 
+## Add one section to another project
+
+Every section in Peaky is also its own product on Aymu. If you only want the pricing table or the hero in a
+site you already have, your AI coding tool can add it for you. Connect the [Aymu MCP server](https://aymu.dev/mcp?utm_source=github&utm_medium=readme&utm_campaign=peaky&utm_content=mcp)
+(it signs you in through your browser, no API key) or run:
+
+```bash
+npx aymu add section <section id>
+```
+
+You'll find the id and a ready prompt on each section's page on [aymu.dev](https://aymu.dev/templates/peaky?utm_source=github&utm_medium=readme&utm_campaign=peaky&utm_content=sections). A free
+Aymu account is enough for Peaky's sections. You see the planned file changes before anything is written.
+
 ## Fonts
 
 Sora (`@fontsource-variable/sora`, OFL-1.1), imported in `src/styles/global.css` and named in
@@ -144,6 +157,19 @@ No environment variables are needed. Set `site` in `astro.config.mjs` to your pr
 ## Deploy
 
 `pnpm build` writes a static site to `dist/`. Upload that folder to any static host.
+
+## More templates in this style
+
+Peaky is free. These paid templates on Aymu have a similar look, and come with the same section by section
+install.
+
+<table><tr>
+<td width="33%" valign="top"><a href="https://aymu.dev/templates/boost?utm_source=github&utm_medium=readme&utm_campaign=peaky&utm_content=more-boost"><img src="https://media.aymu.dev/media/ast_01m8dxe55c5vyzj4g9nw91vrgp/1280.png" alt="Boost Astro template"></a><br><b>Boost</b><br>Fintech SaaS in deep green, with three home layouts</td>
+<td width="33%" valign="top"><a href="https://aymu.dev/templates/shieldy?utm_source=github&utm_medium=readme&utm_campaign=peaky&utm_content=more-shieldy"><img src="https://media.aymu.dev/media/ast_01m8h8fxkrmtcw5m7z0e1aqd7m/1280.png" alt="Shieldy Astro template"></a><br><b>Shieldy</b><br>Dark site for Web3 and security products</td>
+<td width="33%" valign="top"><a href="https://aymu.dev/templates/forta?utm_source=github&utm_medium=readme&utm_campaign=peaky&utm_content=more-forta"><img src="https://media.aymu.dev/media/ast_01m8em6nnecv6qpjbh62nf7r7n/1280.png" alt="Forta Astro template"></a><br><b>Forta</b><br>Light site for security software, full of charts</td>
+</tr></table>
+
+See all of them at [aymu.dev](https://aymu.dev/?utm_source=github&utm_medium=readme&utm_campaign=peaky&utm_content=more-all).
 
 ## Licence
 
